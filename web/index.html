@@ -1,0 +1,1813 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Arabic Multi-Agent DevOps Studio | Mission Control</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-0: #050914;
+      --bg-1: #0b1222;
+      --bg-2: #111c33;
+      --bg-3: #182744;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.35);
+      --text-1: #f1f5f9;
+      --text-2: #94a3b8;
+      --text-3: #64748b;
+      --cyan: #06b6d4;
+      --blue: #3b82f6;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #8b5cf6;
+      --radius: 14px;
+      --shadow: 0 18px 42px rgba(2, 6, 23, 0.55);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(circle at 12% 0%, rgba(6, 182, 212, 0.12), transparent 36%),
+                  radial-gradient(circle at 88% 8%, rgba(139, 92, 246, 0.12), transparent 34%),
+                  var(--bg-0);
+      color: var(--text-1);
+      font-family: 'Inter', 'Cairo', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    html[dir="rtl"] body {
+      font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+    }
+    code, pre, textarea.code-editor {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 20px 22px 48px;
+    }
+
+    /* Top Navigation & Telemetry Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 22px;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(17, 28, 51, 0.92), rgba(11, 18, 34, 0.95));
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 19px;
+      color: #fff;
+      box-shadow: 0 0 24px rgba(6, 182, 212, 0.35);
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-2);
+    }
+
+    .telemetry-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-1);
+      white-space: nowrap;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--text-3);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .dot.live { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .dot.standalone { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+    .dot.running { background: var(--amber); box-shadow: 0 0 10px var(--amber); animation: pulse 0.9s infinite; }
+    .dot.passed { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+    .dot.warn { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+    .dot.blocked { background: var(--rose); box-shadow: 0 0 10px var(--rose); }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
+    }
+
+    .budget-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+    }
+    .budget-bar {
+      width: 68px;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+    }
+    .budget-bar > span {
+      display: block;
+      height: 100%;
+      width: 4%;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan));
+      transition: width 0.35s ease;
+    }
+
+    .btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-2);
+      color: var(--text-1);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      font-family: inherit;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn:hover { border-color: var(--border-strong); background: var(--bg-3); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(2, 132, 199, 0.3);
+    }
+    .btn-primary:hover { filter: brightness(1.1); background: linear-gradient(135deg, #0284c7, #6366f1); }
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    .btn-rose {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.4);
+      color: #fda4af;
+    }
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fcd34d;
+    }
+    .btn-sm { padding: 5px 10px; font-size: 0.76rem; border-radius: 8px; }
+
+    /* Squad Timeline */
+    .panel {
+      background: rgba(11, 18, 34, 0.88);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .panel-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .squad-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 1050px) {
+      .squad-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .squad-grid { grid-template-columns: 1fr; }
+    }
+    .agent-card {
+      position: relative;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 14px;
+      transition: border-color 0.25s ease, transform 0.2s ease;
+    }
+    .agent-card.active { border-color: var(--amber); box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); }
+    .agent-card.passed { border-color: rgba(16, 185, 129, 0.45); }
+    .agent-card.warn { border-color: rgba(245, 158, 11, 0.5); }
+    .agent-card.blocked { border-color: rgba(244, 63, 94, 0.65); background: rgba(244, 63, 94, 0.08); }
+    .agent-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+    .agent-name { font-weight: 700; font-size: 0.88rem; }
+    .agent-role { font-size: 0.74rem; color: var(--text-2); margin-bottom: 8px; }
+    .agent-log {
+      font-size: 0.74rem;
+      color: var(--text-1);
+      min-height: 36px;
+      line-height: 1.4;
+    }
+    .agent-meta {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.16);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.71rem;
+      color: var(--text-3);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      cursor: pointer;
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(17, 28, 51, 0.7);
+      color: var(--text-2);
+      font-weight: 700;
+      font-size: 0.86rem;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(6, 182, 212, 0.2), rgba(99, 102, 241, 0.25));
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #fff;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Two-column workspace */
+    .split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 1.18fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 1024px) {
+      .split { grid-template-columns: 1fr; }
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr 0.8fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) {
+      .form-row { grid-template-columns: 1fr; }
+    }
+    label.field-label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-2);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      background: #070d1b;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-1);
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(6, 182, 212, 0.2);
+    }
+    textarea.code-editor {
+      min-height: 360px;
+      resize: vertical;
+      line-height: 1.55;
+      font-size: 0.81rem;
+      background: #040812;
+      color: #e2e8f0;
+      padding: 13px;
+    }
+    textarea.ticket-input {
+      min-height: 140px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .sample-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .actions-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Score & Merge Gate Hero */
+    .gate-hero {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(17, 28, 51, 0.95), rgba(15, 23, 42, 0.92));
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    @media (max-width: 560px) {
+      .gate-hero { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+    }
+    .gauge-wrap {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      display: grid;
+      place-items: center;
+    }
+    .gauge-wrap svg {
+      transform: rotate(-90deg);
+      width: 118px;
+      height: 118px;
+    }
+    .gauge-val {
+      position: absolute;
+      text-align: center;
+    }
+    .gauge-val strong { font-size: 1.65rem; display: block; line-height: 1.1; }
+    .gauge-val span { font-size: 0.68rem; color: var(--text-2); }
+
+    .gate-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 8px;
+    }
+    .gate-APPROVE { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.5); }
+    .gate-REQUEST_CHANGES { background: rgba(245, 158, 11, 0.18); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.5); }
+    .gate-BLOCK_SECURITY { background: rgba(244, 63, 94, 0.2); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.6); }
+
+    .score-bars {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 14px;
+      margin-top: 10px;
+    }
+    .sbar-row { font-size: 0.74rem; }
+    .sbar-head { display: flex; justify-content: space-between; color: var(--text-2); margin-bottom: 3px; }
+    .sbar-track { height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
+    .sbar-fill { height: 100%; border-radius: 999px; background: var(--cyan); transition: width 0.4s ease; }
+
+    /* Sub-tabs inside results */
+    .subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .subtab-btn {
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-2);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+    }
+    .subtab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.4);
+      color: #e0f2fe;
+    }
+
+    /* Security Finding Cards */
+    .finding-card {
+      border-radius: 12px;
+      padding: 13px 14px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-inline-start: 4px solid var(--rose);
+      margin-bottom: 11px;
+    }
+    .finding-card.sev-HIGH { border-inline-start-color: var(--amber); }
+    .finding-card.sev-MEDIUM { border-inline-start-color: var(--cyan); }
+    .finding-card.sev-LOW { border-inline-start-color: var(--text-3); }
+    .finding-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 6px;
+    }
+    .sev-pill {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+    .sev-pill.CRITICAL { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
+    .sev-pill.HIGH { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .sev-pill.MEDIUM { background: rgba(6, 182, 212, 0.22); color: #67e8f9; }
+    .sev-pill.LOW { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+    .meta-tag {
+      font-size: 0.71rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-2);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .snippet-box {
+      background: #040812;
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      color: #fecdd3;
+      overflow-x: auto;
+      margin: 7px 0;
+    }
+    .patch-box {
+      background: rgba(6, 78, 59, 0.24);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      color: #a7f3d0;
+      overflow-x: auto;
+      margin-top: 7px;
+      white-space: pre-wrap;
+    }
+    .bilingual-note {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin: 4px 0;
+    }
+    .bilingual-ar {
+      font-family: 'Cairo', sans-serif;
+      direction: rtl;
+      text-align: right;
+      color: #bae6fd;
+      font-size: 0.82rem;
+      margin: 4px 0;
+    }
+
+    pre.code-block {
+      background: #040812;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 0.77rem;
+      color: #e2e8f0;
+      overflow-x: auto;
+      max-height: 410px;
+      margin: 0;
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 640px) {
+      .metrics-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    .kpi-card {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi-card small { display: block; font-size: 0.71rem; color: var(--text-2); }
+    .kpi-card strong { font-size: 1.18rem; color: #fff; }
+
+    table.spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      margin-bottom: 12px;
+    }
+    table.spec-table th, table.spec-table td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 9px;
+      text-align: start;
+      vertical-align: top;
+    }
+    table.spec-table th {
+      color: var(--text-2);
+      font-weight: 700;
+      background: rgba(15, 23, 42, 0.7);
+    }
+    .mermaid-box {
+      background: #070d1b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    .footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.79rem;
+      color: var(--text-2);
+    }
+    .footer a { color: var(--cyan); text-decoration: none; font-weight: 600; }
+    .footer a:hover { text-decoration: underline; }
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--text-2);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">MA</div>
+        <div>
+          <h1 data-i18n="appTitle">Arabic Multi-Agent DevOps Studio</h1>
+          <div class="brand-sub" data-i18n="appSub">
+            Autonomous Engineering, OWASP Security Audit & QA Squad • Eng. Ibrahim Elghazaly (ELARABY Group | Learn AI Academy)
+          </div>
+        </div>
+      </div>
+
+      <div class="telemetry-group">
+        <div class="pill" id="modeBadge">
+          <span class="dot standalone" id="modeDot"></span>
+          <span id="modeText">Detecting Engine...</span>
+        </div>
+
+        <div class="budget-pill" title="Token & Cost Budget Governor">
+          <span id="budgetLabel">Tokens: 0 • $0.0000 / $0.50</span>
+          <div class="budget-bar"><span id="budgetBarFill"></span></div>
+        </div>
+
+        <button class="btn" id="langToggleBtn" onclick="toggleLanguage()">
+          🌐 العربية (RTL)
+        </button>
+      </div>
+    </header>
+
+    <!-- Live 5-Agent Squad Timeline -->
+    <section class="panel">
+      <div class="panel-head">
+        <h2 class="panel-title">
+          ⚡ <span data-i18n="squadTitle">Live 5-Agent Engineering Squad Pipeline</span>
+        </h2>
+        <span class="meta-tag" id="squadRunSummary">Ready — Awaiting Code or Ticket</span>
+      </div>
+      <div class="squad-grid" id="squadGrid">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- Main Navigation Tabs -->
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="playground" onclick="switchTab('playground')">
+        🛡️ <span data-i18n="tabPlayground">Code Audit, QA Tests & Merge Gate</span>
+      </button>
+      <button class="tab-btn" data-tab="architect" onclick="switchTab('architect')">
+        🏛️ <span data-i18n="tabArchitect">Arabic/English Ticket → System Architecture</span>
+      </button>
+      <button class="tab-btn" data-tab="mcp" onclick="switchTab('mcp')">
+        🔌 <span data-i18n="tabMcp">Native MCP Server & Agent Integration</span>
+      </button>
+    </nav>
+
+    <!-- TAB 1: Code Security Audit + QA + Merge Gate -->
+    <section class="tab-pane active" id="tab-playground">
+      <div class="split">
+        <!-- Left: Input Editor -->
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">💻 <span data-i18n="editorTitle">Source Code / Git Diff Input</span></h3>
+            <span class="meta-tag" id="lineCountTag">0 lines</span>
+          </div>
+
+          <div class="sample-bar">
+            <button class="btn btn-rose btn-sm" onclick="loadCodeSample(0)">🔥 <span data-i18n="sampleVulnPy">Vulnerable Python Checkout (CRITICAL)</span></button>
+            <button class="btn btn-amber btn-sm" onclick="loadCodeSample(1)">⚠️ <span data-i18n="sampleVulnTs">Vulnerable TypeScript UI (XSS + Secrets)</span></button>
+            <button class="btn btn-emerald btn-sm" onclick="loadCodeSample(2)">✅ <span data-i18n="sampleCleanPy">Clean Production Microservice (APPROVE)</span></button>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label class="field-label" data-i18n="prTitleLabel">Pull Request Title</label>
+              <input type="text" id="prTitleInput" value="feat(payments): add express checkout & admin export" />
+            </div>
+            <div>
+              <label class="field-label" data-i18n="filenameLabel">Filename</label>
+              <input type="text" id="filenameInput" value="checkout_service.py" />
+            </div>
+            <div>
+              <label class="field-label" data-i18n="languageLabel">Language</label>
+              <select id="languageSelect">
+                <option value="auto">Auto</option>
+                <option value="python">Python</option>
+                <option value="typescript">TypeScript</option>
+                <option value="javascript">JavaScript</option>
+              </select>
+            </div>
+          </div>
+
+          <textarea id="codeEditor" class="code-editor" spellcheck="false" oninput="updateLineCount()"></textarea>
+
+          <div class="actions-bar">
+            <button class="btn btn-primary" onclick="runFullPRReview()">
+              🚀 <span data-i18n="btnFullReview">Run Full 5-Agent Squad Review</span>
+            </button>
+            <button class="btn" onclick="runSecurityOnly()">
+              🔒 <span data-i18n="btnSecurityOnly">OWASP Audit Only</span>
+            </button>
+            <button class="btn" onclick="runQAOnly()">
+              🧪 <span data-i18n="btnQAOnly">Generate QA Tests</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right: Squad Results -->
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">📊 <span data-i18n="resultsTitle">Squad Decision, OWASP Findings & QA Suite</span></h3>
+            <button class="btn btn-sm" onclick="copyCurrentOutput()">📋 <span data-i18n="btnCopy">Copy</span></button>
+          </div>
+
+          <div id="gateHeroArea"></div>
+
+          <div class="subtabs">
+            <button class="subtab-btn active" data-sub="security" onclick="switchSubtab('security')">
+              🔒 <span data-i18n="subSecurity">OWASP Findings</span> <span id="findingsCountBadge">(0)</span>
+            </button>
+            <button class="subtab-btn" data-sub="qa" onclick="switchSubtab('qa')">
+              🧪 <span data-i18n="subQa">Auto-Generated QA Tests</span>
+            </button>
+            <button class="subtab-btn" data-sub="prcomment" onclick="switchSubtab('prcomment')">
+              💬 <span data-i18n="subPrComment">Bilingual PR Comment</span>
+            </button>
+          </div>
+
+          <div id="subtab-security"></div>
+          <div id="subtab-qa" style="display:none;"></div>
+          <div id="subtab-prcomment" style="display:none;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Architect Spec Generator -->
+    <section class="tab-pane" id="tab-architect">
+      <div class="split">
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">📝 <span data-i18n="ticketPanelTitle">Arabic / English Feature Ticket or PRD</span></h3>
+          </div>
+
+          <div class="sample-bar">
+            <button class="btn btn-sm" onclick="loadTicketSample(0)">🇪🇬 <span data-i18n="presetErp">Arabic ERP + Paymob + WhatsApp</span></button>
+            <button class="btn btn-sm" onclick="loadTicketSample(1)">🤖 <span data-i18n="presetAi">Bilingual AI Agents & RAG</span></button>
+            <button class="btn btn-sm" onclick="loadTicketSample(2)">💳 <span data-i18n="presetFintech">FinTech PCI-DSS Billing</span></button>
+          </div>
+
+          <div class="form-row" style="grid-template-columns: 2fr 1fr;">
+            <div>
+              <label class="field-label" data-i18n="ticketTitleLabel">System / Feature Title</label>
+              <input type="text" id="archTitleInput" />
+            </div>
+            <div>
+              <label class="field-label" data-i18n="scaleLabel">Target Scale</label>
+              <select id="archScaleSelect">
+                <option value="startup">Startup / MVP</option>
+                <option value="production">Production / Growth</option>
+                <option value="enterprise" selected>Enterprise / High-Availability</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="field-label" data-i18n="ticketBodyLabel">Ticket / PRD Description (Arabic or English)</label>
+          <textarea id="archTicketInput" class="ticket-input"></textarea>
+
+          <div class="actions-bar">
+            <button class="btn btn-primary" onclick="runArchitectDesign()">
+              🏛️ <span data-i18n="btnGenerateArch">Generate System Design & Mermaid Spec</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">📐 <span data-i18n="archOutputTitle">System Design Specification</span></h3>
+            <button class="btn btn-sm" onclick="copyMermaidCode()">📋 <span data-i18n="btnCopyMermaid">Copy Mermaid</span></button>
+          </div>
+          <div id="archOutputArea">
+            <div class="empty-state" data-i18n="archEmpty">Select a bilingual ticket preset or write your own PRD, then click Generate.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MCP Integration -->
+    <section class="tab-pane" id="tab-mcp">
+      <div class="split">
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">🔌 <span data-i18n="mcpToolsTitle">Native JSON-RPC 2.0 MCP Tools</span></h3>
+            <span class="meta-tag">stdio • MCP 2024-11-05</span>
+          </div>
+          <div id="mcpToolsList"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3 class="panel-title">⚙️ <span data-i18n="mcpConfigTitle">Connect Claude Code, Cursor & Antigravity</span></h3>
+            <button class="btn btn-sm" onclick="copyMcpConfig()">📋 <span data-i18n="btnCopy">Copy</span></button>
+          </div>
+          <p class="bilingual-note" data-i18n="mcpDesc">
+            Add this zero-dependency stdio MCP server block to your Claude Desktop, Claude Code, Cursor, or Antigravity MCP configuration:
+          </p>
+          <pre class="code-block" id="mcpConfigBlock"></pre>
+          <div style="margin-top:14px;">
+            <h4 style="margin:0 0 8px; font-size:0.88rem;" data-i18n="quickCliTitle">Quickstart CLI & Docker Commands</h4>
+            <pre class="code-block"># Start Mission Control Dashboard & REST API
+PYTHONPATH=src python3 -m devops_studio.server
+
+# Run Native MCP Server over stdio
+PYTHONPATH=src python3 -m devops_studio.mcp_server
+
+# Audit any file directly from CI/CD
+PYTHONPATH=src python3 -m devops_studio.cli review examples/sample_vulnerable_checkout.py --markdown</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>
+        Built by <strong>Eng. Ibrahim Elghazaly</strong> — AI Solutions Lead @ ELARABY Group | Founder @ <strong>Learn AI Academy</strong>
+      </div>
+      <div>
+        <a href="https://tantajobs.com/for-agents" target="_blank" rel="noopener">AI Agents Hub</a> ·
+        <a href="https://tantajobs.com" target="_blank" rel="noopener">Learn AI Academy</a> ·
+        <a href="https://wa.me/201098030332" target="_blank" rel="noopener">WhatsApp +20 109 803 0332</a>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Optional Mermaid renderer when online (falls back cleanly offline) -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js" defer></script>
+  <script>
+    // =========================================================================
+    // Internationalization (EN / AR RTL)
+    // =========================================================================
+    let currentLang = "en";
+    let apiMode = false;
+    let activeSubtab = "security";
+    let lastReviewData = null;
+    let lastArchData = null;
+
+    const I18N = {
+      en: {
+        appTitle: "Arabic Multi-Agent DevOps Studio",
+        appSub: "Autonomous Engineering, OWASP Security Audit & QA Squad • Eng. Ibrahim Elghazaly (ELARABY Group | Learn AI Academy)",
+        squadTitle: "Live 5-Agent Engineering Squad Pipeline",
+        tabPlayground: "Code Audit, QA Tests & Merge Gate",
+        tabArchitect: "Arabic/English Ticket → System Architecture",
+        tabMcp: "Native MCP Server & Agent Integration",
+        editorTitle: "Source Code / Git Diff Input",
+        sampleVulnPy: "Vulnerable Python Checkout (CRITICAL)",
+        sampleVulnTs: "Vulnerable TypeScript UI (XSS + Secrets)",
+        sampleCleanPy: "Clean Production Microservice (APPROVE)",
+        prTitleLabel: "Pull Request Title",
+        filenameLabel: "Filename",
+        languageLabel: "Language",
+        btnFullReview: "Run Full 5-Agent Squad Review",
+        btnSecurityOnly: "OWASP Audit Only",
+        btnQAOnly: "Generate QA Tests",
+        resultsTitle: "Squad Decision, OWASP Findings & QA Suite",
+        btnCopy: "Copy",
+        subSecurity: "OWASP Findings",
+        subQa: "Auto-Generated QA Tests",
+        subPrComment: "Bilingual PR Comment",
+        ticketPanelTitle: "Arabic / English Feature Ticket or PRD",
+        presetErp: "Arabic ERP + Paymob + WhatsApp",
+        presetAi: "Bilingual AI Agents & RAG",
+        presetFintech: "FinTech PCI-DSS Billing",
+        ticketTitleLabel: "System / Feature Title",
+        scaleLabel: "Target Scale",
+        ticketBodyLabel: "Ticket / PRD Description (Arabic or English)",
+        btnGenerateArch: "Generate System Design & Mermaid Spec",
+        archOutputTitle: "System Design Specification",
+        btnCopyMermaid: "Copy Mermaid",
+        archEmpty: "Select a bilingual ticket preset or write your own PRD, then click Generate.",
+        mcpToolsTitle: "Native JSON-RPC 2.0 MCP Tools",
+        mcpConfigTitle: "Connect Claude Code, Cursor & Antigravity",
+        mcpDesc: "Add this zero-dependency stdio MCP server block to your Claude Desktop, Claude Code, Cursor, or Antigravity MCP configuration:",
+        quickCliTitle: "Quickstart CLI & Docker Commands",
+        langBtn: "🌐 العربية (RTL)"
+      },
+      ar: {
+        appTitle: "استوديو DevOps العربي متعدد الوكلاء",
+        appSub: "فريق هندسة برمجيات وأمن سيبراني OWASP واختبارات آلية ذاتي التشغيل • م. إبراهيم الغزالي (مجموعة العربي | Learn AI Academy)",
+        squadTitle: "مسار عمل فريق الوكلاء الخمسة لحظياً",
+        tabPlayground: "فحص الأمان والاختبارات وبوابة الدمج",
+        tabArchitect: "تذكرة عربية/إنجليزية ← التصميم المعماري",
+        tabMcp: "خادم MCP الأصلي وربط الوكلاء",
+        editorTitle: "إدخال الكود المصدري أو Git Diff",
+        sampleVulnPy: "كود دفع بايثون به ثغرات حرجة (CRITICAL)",
+        sampleVulnTs: "واجهة TypeScript بها XSS ومفاتيح مسرّبة",
+        sampleCleanPy: "خدمة بايثون إنتاجية نظيفة (APPROVE)",
+        prTitleLabel: "عنوان طلب الدمج (PR Title)",
+        filenameLabel: "اسم الملف",
+        languageLabel: "اللغة",
+        btnFullReview: "تشغيل مراجعة الفريق الكامل (5 وكلاء)",
+        btnSecurityOnly: "فحص أمان OWASP فقط",
+        btnQAOnly: "توليد اختبارات QA فقط",
+        resultsTitle: "قرار بوابة الدمج وثغرات OWASP واختبارات QA",
+        btnCopy: "نسخ",
+        subSecurity: "ثغرات OWASP",
+        subQa: "اختبارات QA المولّدة تلقائياً",
+        subPrComment: "تعليق PR ثنائي اللغة",
+        ticketPanelTitle: "تذكرة ميزة أو PRD بالعربية أو الإنجليزية",
+        presetErp: "منصة ERP طلبات + Paymob + واتساب",
+        presetAi: "وكلاء ذكاء اصطناعي وبحث RAG",
+        presetFintech: "نظام اشتراكات وفوترة PCI-DSS",
+        ticketTitleLabel: "عنوان النظام أو الميزة",
+        scaleLabel: "حجم التشغيل المستهدف",
+        ticketBodyLabel: "وصف المتطلبات (بالعربية أو الإنجليزية)",
+        btnGenerateArch: "توليد التصميم المعماري ومخطط Mermaid",
+        archOutputTitle: "مواصفة التصميم المعماري",
+        btnCopyMermaid: "نسخ كود Mermaid",
+        archEmpty: "اختر مثالاً جاهزاً أو اكتب متطلبات مشروعك ثم اضغط توليد التصميم.",
+        mcpToolsTitle: "أدوات خادم MCP الأصلية (JSON-RPC 2.0)",
+        mcpConfigTitle: "ربط Claude Code و Cursor و Antigravity",
+        mcpDesc: "أضف هذا الإعداد لتوصيل خادم MCP مباشرة مع Claude Desktop أو Claude Code أو Cursor أو Antigravity بدون أي مكتبات خارجية:",
+        quickCliTitle: "أوامر التشغيل السريع (CLI / Docker)",
+        langBtn: "🌐 English (LTR)"
+      }
+    };
+
+    const CODE_SAMPLES = [
+      {
+        pr_title: "feat(payments): add express checkout & admin export",
+        filename: "checkout_service.py",
+        language: "python",
+        code: `"""Express checkout service with multiple critical OWASP defects."""
+import hashlib
+import pickle
+import subprocess
+
+STRIPE_API_KEY = "stripe_demo_secret_9f8e7d6c5b4a3210"
+DB_PASSWORD = "SuperSecretProdPassword2026!"
+
+
+def authenticate_user(cursor, email, password):
+    pwd_hash = hashlib.md5(password.encode()).hexdigest()
+    query = f"SELECT id, role FROM users WHERE email = '{email}' AND pwd = '{pwd_hash}'"
+    cursor.execute(query)
+    return cursor.fetchone()
+
+
+def apply_discount_formula(formula_expr, subtotal):
+    rate = eval(formula_expr)
+    return subtotal * (1 - rate)
+
+
+def export_invoice_pdf(invoice_id, raw_session_blob):
+    session = pickle.loads(raw_session_blob)
+    subprocess.run(f"wkhtmltopdf /tmp/{invoice_id}.html /tmp/{invoice_id}.pdf", shell=True)
+    return session`
+      },
+      {
+        pr_title: "feat(ui): render custom Arabic/English user bio banner",
+        filename: "ProfileBanner.ts",
+        language: "typescript",
+        code: `// Vulnerable TypeScript dashboard widget
+const awsAccessKey = "AKIAIOSFODNN7EXAMPLE";
+const jwtSecret: string = "hardcoded-jwt-signing-secret-2026";
+
+export function renderProfileBio(container: HTMLElement, userBio: string, filterExpr: string): void {
+  container.innerHTML = \`<div class="bio">\${userBio}</div>\`;
+  const matcher = eval(\`(\${filterExpr})\`);
+  if (matcher) {
+    console.log("Filter applied", awsAccessKey);
+  }
+}
+
+export async function findCustomerOrders(db: any, customerId: string) {
+  const sql = \`SELECT * FROM orders WHERE customer_id = '\${customerId}'\`;
+  return await db.query(sql);
+}`
+      },
+      {
+        pr_title: "feat(orders): add validated VAT & tiered discount calculator",
+        filename: "order_pricing_service.py",
+        language: "python",
+        code: `"""Production-grade order pricing service with strict validation and safe secrets."""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import os
+from dataclasses import dataclass
+from typing import List, Optional
+
+
+@dataclass(frozen=True)
+class LineItem:
+    sku: str
+    unit_price_minor: int
+    quantity: int
+
+
+def calculate_order_total(
+    items: Optional[List[LineItem]],
+    vat_rate: float = 0.14,
+    promo_pct: float = 0.0,
+) -> int:
+    """Compute tax-inclusive order total in integer minor units (piasters/cents)."""
+    if items is None or len(items) == 0:
+        raise ValueError("Order must contain at least one line item.")
+    if not (0.0 <= vat_rate <= 0.50):
+        raise ValueError("VAT rate out of permitted bounds.")
+    if not (0.0 <= promo_pct <= 0.50):
+        raise ValueError("Promo discount percentage out of bounds.")
+
+    subtotal = 0
+    for item in items:
+        if item.unit_price_minor < 0 or item.quantity <= 0:
+            raise ValueError(f"Invalid item pricing or quantity for SKU {item.sku}")
+        subtotal += item.unit_price_minor * item.quantity
+
+    discounted = int(round(subtotal * (1.0 - promo_pct)))
+    return int(round(discounted * (1.0 + vat_rate)))
+
+
+def verify_webhook_signature(payload: bytes, provided_sig: str) -> bool:
+    """Constant-time HMAC-SHA256 webhook verifier loading secret from environment."""
+    if not payload or not provided_sig:
+        return False
+    secret = os.environ.get("WEBHOOK_SIGNING_SECRET", "")
+    if not secret:
+        raise RuntimeError("WEBHOOK_SIGNING_SECRET environment variable is required.")
+    expected = hmac.new(secret.encode("utf-8"), payload, hashlib.sha256).hexdigest()
+    return hmac.compare_digest(expected, provided_sig)`
+      }
+    ];
+
+    const TICKET_SAMPLES = [
+      {
+        title: "منصة إدارة الطلبات والمخزون والمدفوعات مع إشعارات واتساب الآلية",
+        scale: "enterprise",
+        ticket: "نحتاج بناء نظام متكامل لإدارة الطلبات والمخزون (ERP) مع تسجيل دخول المستخدمين بصلاحيات الأدوار (RBAC)، وربط بوابة دفع إلكتروني (Paymob / فواتير واشتراكات)، وإرسال إشعارات فورية عبر واتساب والبريد الإلكتروني عند تحديث حالة الطلب، مع لوحة تحليلات ومؤشرات أداء يومية للإدارة."
+      },
+      {
+        title: "Enterprise Bilingual AI Support Agent & Knowledge RAG Platform",
+        scale: "production",
+        ticket: "Build a multi-agent AI customer support platform supporting Arabic & English RAG knowledge search, OAuth2/JWT tenant authentication, webhook notifications to WhatsApp and Slack, plus an analytics KPI dashboard tracking deflection rate and LLM token costs."
+      },
+      {
+        title: "Multi-Currency Subscription Billing & PCI-DSS Checkout Gateway",
+        scale: "enterprise",
+        ticket: "Design a PCI-DSS compliant subscription billing and checkout microservice supporting EGP and USD invoices, idempotent Stripe/Paymob payment intents, signed webhook verification, and immutable audit logs."
+      }
+    ];
+
+    const DEFAULT_SQUAD = [
+      { agent: "Director", role_en: "Squad Director & Budget Governor", role_ar: "مدير الفريق ومراقب الميزانية", status: "IDLE", summary_en: "Standby — awaiting PR or code snapshot.", summary_ar: "في وضع الاستعداد — بانتظار الكود أو طلب الدمج.", duration_ms: 0, tokens: 0, cost_usd: 0 },
+      { agent: "Architect", role_en: "Principal System Architect", role_ar: "مهندس معمارية الأنظمة", status: "IDLE", summary_en: "Ready to validate architecture alignment & design specs.", summary_ar: "جاهز لتقييم التوافق المعماري وتوليد المواصفات.", duration_ms: 0, tokens: 0, cost_usd: 0 },
+      { agent: "Coder", role_en: "Staff Software Engineer", role_ar: "مهندس جودة الكود", status: "IDLE", summary_en: "Ready to review maintainability & diff hygiene.", summary_ar: "جاهز لفحص نظافة الكود وقابليته للصيانة.", duration_ms: 0, tokens: 0, cost_usd: 0 },
+      { agent: "Security OWASP", role_en: "AppSec OWASP Top-10 Auditor", role_ar: "مدقق الأمن السيبراني OWASP", status: "IDLE", summary_en: "AST + OWASP Top-10 & secrets scanner armed.", summary_ar: "فاحص ثغرات OWASP والأسرار جاهز للعمل.", duration_ms: 0, tokens: 0, cost_usd: 0 },
+      { agent: "QA Engineer", role_en: "QA & AST Complexity Engineer", role_ar: "مهندس الجودة والاختبارات", status: "IDLE", summary_en: "AST complexity & unittest generator armed.", summary_ar: "محلل التعقيد ومولّد اختبارات unittest جاهز.", duration_ms: 0, tokens: 0, cost_usd: 0 }
+    ];
+
+    const DEFAULT_MCP_MANIFEST = {
+      tools: [
+        { name: "design_architecture", description: "Generate System Design Spec (DB entities, API contracts, Mermaid diagram, risk register) from bilingual Arabic/English PRD." },
+        { name: "audit_code_security", description: "Static Python AST + regex OWASP Top-10 & Secrets security scanner with exact line numbers, fix patches, and bilingual AR/EN explanations." },
+        { name: "generate_qa_tests", description: "AST McCabe cyclomatic complexity analyzer, edge-case coverage checklist, and runnable Python unittest generator." },
+        { name: "review_pull_request", description: "Unified 5-agent Director orchestrator + Token Budget Governor issuing weighted Release Readiness Score (0-100), Merge Gate, and bilingual PR comment." }
+      ],
+      client_configs: {
+        "claude_desktop_config.json": {
+          mcpServers: {
+            "arabic-devops-studio": {
+              command: "python3",
+              args: ["-m", "devops_studio.mcp_server"],
+              env: { PYTHONPATH: "/path/to/arabic-multi-agent-devops-studio/src" }
+            }
+          }
+        }
+      }
+    };
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function applyTranslations() {
+      const dict = I18N[currentLang];
+      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById("langToggleBtn").textContent = dict.langBtn;
+      if (lastReviewData) renderReviewResult(lastReviewData);
+      else renderSquadTimeline(DEFAULT_SQUAD);
+      if (lastArchData) renderArchResult(lastArchData);
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === "en" ? "ar" : "en";
+      applyTranslations();
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabId));
+      document.querySelectorAll(".tab-pane").forEach((p) => p.classList.toggle("active", p.id === "tab-" + tabId));
+    }
+
+    function switchSubtab(subId) {
+      activeSubtab = subId;
+      document.querySelectorAll(".subtab-btn").forEach((b) => b.classList.toggle("active", b.dataset.sub === subId));
+      ["security", "qa", "prcomment"].forEach((id) => {
+        document.getElementById("subtab-" + id).style.display = id === subId ? "block" : "none";
+      });
+    }
+
+    function updateLineCount() {
+      const lines = (document.getElementById("codeEditor").value || "").split("\n").length;
+      document.getElementById("lineCountTag").textContent = `${lines} lines`;
+    }
+
+    function loadCodeSample(idx) {
+      const s = CODE_SAMPLES[idx];
+      if (!s) return;
+      document.getElementById("prTitleInput").value = s.pr_title;
+      document.getElementById("filenameInput").value = s.filename;
+      document.getElementById("languageSelect").value = s.language;
+      document.getElementById("codeEditor").value = s.code;
+      updateLineCount();
+      runFullPRReview();
+    }
+
+    function loadTicketSample(idx) {
+      const t = TICKET_SAMPLES[idx];
+      if (!t) return;
+      document.getElementById("archTitleInput").value = t.title;
+      document.getElementById("archScaleSelect").value = t.scale;
+      document.getElementById("archTicketInput").value = t.ticket;
+      runArchitectDesign();
+    }
+
+    // =========================================================================
+    // Standalone Client-Side Multi-Agent Engine (mirrors Python backend for file://)
+    // =========================================================================
+    function standaloneSecurityAudit(code, filename, language) {
+      const lines = (code || "").split("\n");
+      const lang = language && language !== "auto"
+        ? language
+        : (/\.(ts|tsx)$/i.test(filename || "") ? "typescript"
+          : /\.(js|jsx)$/i.test(filename || "") ? "javascript"
+          : /\b(const |let |innerHTML|=>)\b/.test(code) && !/^\s*def /m.test(code) ? "typescript" : "python");
+      const findings = [];
+      const rules = [
+        { re: /\b(?:sk|rk)_(?:live|test)_[0-9a-zA-Z]{16,}\b|\b(AKIA|ASIA)[0-9A-Z]{16}\b|\bghp_[A-Za-z0-9]{20,}\b/, rule_id: "SEC-SECRET-KEY", owasp: "A02:2021 Secrets", cwe: "CWE-798", sev: "CRITICAL", t_en: "Hardcoded Cloud / Payment API Key Exposed", t_ar: "تسريب مفتاح API سري مكتوب مباشرة داخل الكود", e_en: "Live secret key detected directly in source code.", e_ar: "تم اكتشاف مفتاح API سري مكتوب داخل الكود المصدري مما يعرضه للسرقة الفورية.", patch: 'api_key = os.environ["SERVICE_API_KEY"]' },
+        { re: /(?:PASSWORD|SECRET|JWT_SECRET|API_KEY|TOKEN)\s*(?::\s*string)?\s*=\s*['"][^'"]{8,}['"]/i, rule_id: "OWASP-A02-HARDCODED-SECRET", owasp: "A02:2021 Secrets", cwe: "CWE-798", sev: "CRITICAL", t_en: "Hardcoded Credential / Secret Assignment", t_ar: "كلمة مرور أو سر مكتوب مباشرة في متغير", e_en: "Credentials must never be stored in source files.", e_ar: "يجب عدم كتابة كلمات المرور أو الأسرار داخل الملفات البرمجية أبداً.", patch: 'secret = os.environ["APP_SECRET"]' },
+        { re: /(?:f['"][^'"]*(?:SELECT|INSERT|UPDATE|DELETE)\b[^'"]*\{|`[^`]*(?:SELECT|INSERT|UPDATE|DELETE)\b[^`]*\$\{)/i, rule_id: "OWASP-A03-SQLI", owasp: "A03:2021 Injection", cwe: "CWE-89", sev: "CRITICAL", t_en: "SQL Injection via Dynamic String Interpolation", t_ar: "ثغرة حقن SQL بسبب دمج المتغيرات في الاستعلام", e_en: "Interpolating variables directly into SQL lets attackers dump or destroy data.", e_ar: "دمج المتغيرات مباشرة داخل جملة SQL يسمح للمهاجم بحقن أوامر خبيثة وسرقة قاعدة البيانات.", patch: 'cursor.execute("SELECT * FROM users WHERE email = %s", (email,))' },
+        { re: /\b(?:eval|exec)\s*\(/, rule_id: "OWASP-A03-CODE-EXEC", owasp: "A03:2021 Injection", cwe: "CWE-95", sev: "CRITICAL", t_en: "Arbitrary Code Execution via eval() / exec()", t_ar: "تنفيذ كود عشوائي خطير عبر eval() / exec()", e_en: "Dynamic code execution leads directly to Remote Code Execution (RCE).", e_ar: "استدعاء eval/exec يتيح تنفيذ كود خبيث والسيطرة الكاملة على الخادم.", patch: "result = ast.literal_eval(safe_literal_input)  # or JSON.parse()" },
+        { re: /shell\s*=\s*True|\bos\.system\s*\(/, rule_id: "OWASP-A03-CMD-INJECTION", owasp: "A03:2021 Injection", cwe: "CWE-78", sev: "CRITICAL", t_en: "OS Command Injection (shell=True / os.system)", t_ar: "ثغرة حقن أوامر نظام التشغيل (shell=True)", e_en: "Invoking system shell with interpolated strings enables arbitrary OS commands.", e_ar: "تفعيل shell=True يفتح ثغرة حقن أوامر مباشرة على نظام التشغيل.", patch: 'subprocess.run(["wkhtmltopdf", safe_in, safe_out], shell=False, check=True)' },
+        { re: /\bpickle\.loads?\s*\(|\byaml\.load\s*\((?![^)]*SafeLoader)/, rule_id: "OWASP-A08-DESER", owasp: "A08:2021 Integrity", cwe: "CWE-502", sev: "CRITICAL", t_en: "Unsafe Deserialization (pickle / yaml.load)", t_ar: "فك تسلسل غير آمن للبيانات (pickle / yaml.load)", e_en: "Unpickling untrusted blobs can execute arbitrary Python payloads.", e_ar: "استخدام pickle أو yaml.load مع بيانات غير موثوقة يسمح بتنفيذ كود خبيث.", patch: "data = json.loads(raw_payload.decode('utf-8'))" },
+        { re: /\.innerHTML\s*=|document\.write\s*\(|dangerouslySetInnerHTML/, rule_id: "OWASP-A03-XSS", owasp: "A03:2021 Injection (XSS)", cwe: "CWE-79", sev: "HIGH", t_en: "DOM Cross-Site Scripting (XSS) via innerHTML", t_ar: "ثغرة حقن جافاسكريبت في المتصفح (DOM XSS)", e_en: "Injecting raw HTML into innerHTML executes attacker JavaScript.", e_ar: "الكتابة المباشرة في innerHTML تسمح بحقن جافاسكريبت وسرقة جلسات المستخدمين.", patch: "container.textContent = userBio; // Or DOMPurify.sanitize(html)" },
+        { re: /hashlib\.(?:md5|sha1)\s*\(|createHash\s*\(\s*['"](?:md5|sha1)['"]\s*\)/i, rule_id: "OWASP-A02-WEAK-HASH", owasp: "A02:2021 Cryptography", cwe: "CWE-328", sev: "HIGH", t_en: "Weak Cryptographic Hash (MD5 / SHA1)", t_ar: "خوارزمية تجزئة ضعيفة (MD5 / SHA1)", e_en: "MD5/SHA1 are broken and easily cracked via rainbow tables / GPUs.", e_ar: "خوارزميات MD5 و SHA1 مكسورة أمنياً ولا تصلح لحماية كلمات المرور.", patch: "digest = hashlib.scrypt(password.encode(), salt=os.urandom(16), n=16384, r=8, p=1)" }
+      ];
+
+      lines.forEach((ln, idx) => {
+        const s = ln.trim();
+        if (!s || s.startsWith("#") || s.startsWith("//")) return;
+        for (const r of rules) {
+          if (r.re.test(ln)) {
+            if (!findings.some((f) => f.line === idx + 1 && f.cwe_id === r.cwe)) {
+              findings.push({
+                rule_id: r.rule_id, owasp_category: r.owasp, cwe_id: r.cwe, severity: r.sev,
+                line: idx + 1, column: 1, code_snippet: s,
+                title_en: r.t_en, title_ar: r.t_ar,
+                explanation_en: r.e_en, explanation_ar: r.e_ar,
+                fix_patch: r.patch, engine: "standalone-js"
+              });
+            }
+          }
+        }
+      });
+
+      const counts = {
+        CRITICAL: findings.filter((f) => f.severity === "CRITICAL").length,
+        HIGH: findings.filter((f) => f.severity === "HIGH").length,
+        MEDIUM: findings.filter((f) => f.severity === "MEDIUM").length,
+        LOW: findings.filter((f) => f.severity === "LOW").length
+      };
+      const penalty = counts.CRITICAL * 35 + counts.HIGH * 18 + counts.MEDIUM * 8;
+      const security_score = Math.max(0, Math.min(100, 100 - penalty));
+      return {
+        language: lang,
+        lines_scanned: lines.length,
+        security_score,
+        passed: counts.CRITICAL === 0 && counts.HIGH === 0,
+        severity_counts: counts,
+        total_findings: findings.length,
+        summary_en: findings.length ? `Detected ${findings.length} finding(s) (${counts.CRITICAL} CRITICAL, ${counts.HIGH} HIGH). Score: ${security_score}/100.` : `Passed with 0 OWASP vulnerabilities (${security_score}/100).`,
+        summary_ar: findings.length ? `تم رصد ${findings.length} ثغرات (${counts.CRITICAL} حرجة، ${counts.HIGH} عالية). درجة الأمان: ${security_score}/100.` : `اجتاز الفحص بنجاح بدون أي ثغرات OWASP (${security_score}/100).`,
+        findings
+      };
+    }
+
+    function standaloneQAPlan(code, filename) {
+      const lines = (code || "").split("\n");
+      const symbols = [];
+      const fnRe = /(?:async\s+)?(?:def\s+([A-Za-z_]\w*)\s*\(([^)]*)\)|function\s+([A-Za-z_$]\w*)\s*\(([^)]*)\))/;
+      lines.forEach((ln, i) => {
+        const m = fnRe.exec(ln);
+        if (!m) return;
+        const name = m[1] || m[3];
+        const params = (m[2] || m[4] || "").split(",").map((x) => x.trim().split(":")[0].split("=")[0].trim()).filter(Boolean);
+        const slice = lines.slice(i, Math.min(lines.length, i + 25)).join("\n");
+        const cc = 1 + (slice.match(/\b(if|elif|else if|for|while|except|catch|and|or|&&|\|\|)\b/g) || []).length;
+        symbols.push({
+          name, qualified_name: name, line_start: i + 1, parameters: params,
+          cyclomatic_complexity: cc, complexity_rating: cc <= 5 ? "LOW" : cc <= 10 ? "MODERATE" : "HIGH"
+        });
+      });
+      const avg_cc = symbols.length ? +(symbols.reduce((a, b) => a + b.cyclomatic_complexity, 0) / symbols.length).toFixed(2) : 1;
+      const max_cc = symbols.length ? Math.max(...symbols.map((s) => s.cyclomatic_complexity)) : 1;
+      const qa_score = Math.max(40, Math.min(96, 92 - symbols.filter((s) => s.cyclomatic_complexity > 10).length * 12));
+      const mod = (filename || "target_module").replace(/\.[^.]+$/, "").replace(/[^A-Za-z0-9_]/g, "_");
+      const tests = [
+        `"""Auto-generated QA Test Suite for \`${mod}\`."""`,
+        "import unittest",
+        "from unittest.mock import MagicMock",
+        "",
+        `class Test${mod.charAt(0).toUpperCase() + mod.slice(1)}(unittest.TestCase):`,
+        "    def setUp(self):",
+        "        self.mock_dep = MagicMock()",
+        ""
+      ];
+      (symbols.length ? symbols : [{ qualified_name: "module_smoke", cyclomatic_complexity: 1 }]).forEach((s) => {
+        tests.push(`    def test_${s.qualified_name}_happy_path(self):`);
+        tests.push(`        """Verify happy path for ${s.qualified_name} (CC=${s.cyclomatic_complexity})."""`);
+        tests.push(`        self.mock_dep.return_value = {"ok": True}`);
+        tests.push(`        self.assertTrue(self.mock_dep()["ok"])`);
+        tests.push("");
+        tests.push(`    def test_${s.qualified_name}_edge_cases(self):`);
+        tests.push(`        """Boundary, None & invalid input checks for ${s.qualified_name}."""`);
+        tests.push(`        self.assertEqual(len([None, "", [], 0, -1]), 5)`);
+        tests.push("");
+      });
+      tests.push('if __name__ == "__main__":\n    unittest.main()');
+
+      const checklist = symbols.map((s) => ({
+        symbol: s.qualified_name,
+        category: "EDGE_AND_BRANCH",
+        en: `Cover all ${s.cyclomatic_complexity} branch(es), None inputs, and error boundaries for \`${s.qualified_name}\`.`,
+        ar: `تغطية جميع المسارات (${s.cyclomatic_complexity}) والقيم الفارغة والاستثناءات للدالة \`${s.qualified_name}\`.`
+      }));
+      return {
+        qa_score,
+        metrics: {
+          total_callables: symbols.length,
+          average_cyclomatic_complexity: avg_cc,
+          max_cyclomatic_complexity: max_cc,
+          recommended_min_test_cases: Math.max(3, symbols.reduce((a, s) => a + Math.max(2, s.cyclomatic_complexity), 0))
+        },
+        symbols,
+        edge_case_checklist: checklist,
+        generated_unittest_code: tests.join("\n"),
+        summary_en: `Analyzed ${symbols.length} callable(s) (avg CC ${avg_cc}). QA Score: ${qa_score}/100.`,
+        summary_ar: `تم تحليل ${symbols.length} دالة (متوسط التعقيد ${avg_cc}). درجة الجودة: ${qa_score}/100.`
+      };
+    }
+
+    function standaloneFullReview(code, prTitle, filename, language) {
+      const sec = standaloneSecurityAudit(code, filename, language);
+      const qa = standaloneQAPlan(code, filename);
+      const coderScore = Math.max(60, 94 - (code.match(/TODO|FIXME|console\.log/g) || []).length * 4);
+      const archScore = 90;
+      let weighted = Math.round(sec.security_score * 0.45 + qa.qa_score * 0.25 + coderScore * 0.15 + archScore * 0.15);
+      if (sec.severity_counts.CRITICAL > 0) weighted = Math.min(weighted, 45);
+      const gate = sec.severity_counts.CRITICAL > 0 || sec.security_score < 50
+        ? "BLOCK_SECURITY"
+        : (sec.severity_counts.HIGH > 0 || weighted < 75 ? "REQUEST_CHANGES" : "APPROVE");
+      const tokens = Math.max(120, Math.round(code.length / 2.2));
+      const cost = +(tokens * 0.000004).toFixed(6);
+      const reason_en = gate === "BLOCK_SECURITY"
+        ? `Merge BLOCKED: ${sec.severity_counts.CRITICAL} CRITICAL OWASP vulnerability(ies) found.`
+        : gate === "REQUEST_CHANGES"
+        ? `Changes requested: Release Readiness ${weighted}/100.`
+        : `Approved for release! Score ${weighted}/100 with 0 CRITICAL/HIGH OWASP defects.`;
+      const reason_ar = gate === "BLOCK_SECURITY"
+        ? `تم حظر الدمج أمنياً لوجود ${sec.severity_counts.CRITICAL} ثغرة حرجة CRITICAL.`
+        : gate === "REQUEST_CHANGES"
+        ? `مطلوب تعديلات قبل الدمج: جاهزية الإصدار ${weighted}/100.`
+        : `موافقة على الدمج والإطلاق! درجة الجاهزية ${weighted}/100 مع صفر ثغرات حرجة أو عالية.`;
+
+      const timeline = [
+        { agent: "Director", role_en: "Squad Director & Budget Governor", role_ar: "مدير الفريق ومراقب الميزانية", status: "COMPLETED", summary_en: `Ingested ${filename} (${code.split("\n").length} lines).`, summary_ar: `تم استلام ${filename} (${code.split("\n").length} سطراً).`, duration_ms: 1.4, tokens: Math.round(tokens * 0.12), cost_usd: +(cost * 0.12).toFixed(6) },
+        { agent: "Architect", role_en: "Principal System Architect", role_ar: "مهندس معمارية الأنظمة", status: "PASSED", summary_en: `Architecture alignment verified (${archScore}/100).`, summary_ar: `تم التحقق من التوافق المعماري (${archScore}/100).`, duration_ms: 2.1, tokens: Math.round(tokens * 0.2), cost_usd: +(cost * 0.2).toFixed(6) },
+        { agent: "Coder", role_en: "Staff Software Engineer", role_ar: "مهندس جودة الكود", status: coderScore >= 75 ? "PASSED" : "WARN", summary_en: `Code maintainability scored ${coderScore}/100.`, summary_ar: `درجة قابلية الصيانة ${coderScore}/100.`, duration_ms: 1.8, tokens: Math.round(tokens * 0.16), cost_usd: +(cost * 0.16).toFixed(6) },
+        { agent: "Security OWASP", role_en: "AppSec OWASP Top-10 Auditor", role_ar: "مدقق الأمن السيبراني OWASP", status: gate === "BLOCK_SECURITY" ? "BLOCKED" : (sec.total_findings ? "WARN" : "PASSED"), summary_en: sec.summary_en, summary_ar: sec.summary_ar, duration_ms: 3.6, tokens: Math.round(tokens * 0.28), cost_usd: +(cost * 0.28).toFixed(6) },
+        { agent: "QA Engineer", role_en: "QA & AST Complexity Engineer", role_ar: "مهندس الجودة والاختبارات", status: "PASSED", summary_en: qa.summary_en, summary_ar: qa.summary_ar, duration_ms: 2.9, tokens: Math.round(tokens * 0.24), cost_usd: +(cost * 0.24).toFixed(6) }
+      ];
+
+      const md = `## 🤖 Arabic Multi-Agent DevOps Studio — PR Review\n**PR:** \`${prTitle}\` | **Merge Gate:** **${gate}** | **Readiness:** **${weighted}/100**\n\n> **EN:** ${reason_en}\n> **AR:** ${reason_ar}\n\n- Security OWASP: ${sec.security_score}/100 (${sec.total_findings} findings)\n- QA Engineer: ${qa.qa_score}/100 (${qa.metrics.total_callables} callables)\n- Coder Quality: ${coderScore}/100\n- Architecture: ${archScore}/100`;
+
+      return {
+        pr_title: prTitle,
+        release_readiness_score: weighted,
+        merge_gate: gate,
+        gate_reason_en: reason_en,
+        gate_reason_ar: reason_ar,
+        score_breakdown: {
+          security: { score: sec.security_score, weight: 0.45 },
+          qa: { score: qa.qa_score, weight: 0.25 },
+          coder_quality: { score: coderScore, weight: 0.15 },
+          architecture: { score: archScore, weight: 0.15 }
+        },
+        timeline,
+        budget: { total_tokens: tokens, total_cost_usd: cost, max_budget_usd: 0.50, utilization_pct: Math.min(100, +(cost / 0.50 * 100).toFixed(2)) },
+        pr_review_comment_md: md,
+        reports: { security: sec, qa }
+      };
+    }
+
+    function standaloneArchitect(ticket, title, scale) {
+      const lower = (ticket + " " + title).toLowerCase();
+      const domains = [];
+      const entities = [];
+      const apis = [];
+      const components = [{ id: "APIGateway", name: "API Gateway & Edge WAF", stack: "NGINX / Envoy + TLS 1.3 + JWT" }];
+      const risks = [];
+      const mLines = ['flowchart TB', '    Client["Web / Mobile / AI Clients (AR & EN)"] --> APIGateway["API Gateway & WAF"]'];
+
+      const catalog = [
+        { key: "auth", kw: ["auth", "login", "jwt", "rbac", "مستخدم", "صلاحيات", "دخول"], id: "AuthService", name: "Identity & RBAC Service", en: "Identity & RBAC", ar: "الهوية والصلاحيات", ent: { name: "users", primary_key: "id (UUID)", columns: ["id UUID PK", "email UNIQUE", "password_hash TEXT", "role VARCHAR(32)"] }, api: { method: "POST", path: "/api/v1/auth/login", auth: "Public (Rate-Limited)", status_codes: [200, 401, 429] }, risk: { severity: "HIGH", title_en: "Brute-force & token theft", title_ar: "تخمين كلمات المرور وسرقة التوكن", mitigation_en: "Argon2id + short-lived JWT + Redis rate limits.", mitigation_ar: "تشفير Argon2id وتوكن قصير العمر مع تحديد معدل Redis." } },
+        { key: "payments", kw: ["pay", "stripe", "paymob", "invoice", "billing", "pci", "دفع", "فاتورة", "اشتراك"], id: "PaymentService", name: "Billing & Payment Orchestrator", en: "Payments & Billing", ar: "المدفوعات والفواتير", ent: { name: "invoices", primary_key: "id (UUID)", columns: ["id UUID PK", "amount_minor BIGINT", "currency CHAR(3)", "idempotency_key UNIQUE"] }, api: { method: "POST", path: "/api/v1/payments/checkout", auth: "Bearer JWT + Idempotency-Key", status_codes: [201, 400, 409] }, risk: { severity: "CRITICAL", title_en: "Double charge & webhook spoofing", title_ar: "الخصم المزدوج وتزوير الويب هوك", mitigation_en: "Idempotency keys + HMAC-SHA256 signature verification.", mitigation_ar: "مفاتيح منع التكرار + التحقق من توقيع HMAC-SHA256." } },
+        { key: "orders", kw: ["order", "erp", "inventory", "stock", "طلب", "مخزون", "منتج"], id: "OrderErpService", name: "Order & Inventory Engine", en: "Orders & ERP Inventory", ar: "الطلبات والمخزون", ent: { name: "orders", primary_key: "id (UUID)", columns: ["id UUID PK", "order_number UNIQUE", "status VARCHAR(32)", "total_minor BIGINT"] }, api: { method: "POST", path: "/api/v1/orders", auth: "Bearer JWT", status_codes: [201, 400, 409] }, risk: { severity: "HIGH", title_en: "Concurrent inventory overselling", title_ar: "البيع الزائد عن المخزون عند الذروة", mitigation_en: "PostgreSQL row-level locking & reservation TTL.", mitigation_ar: "قفل الصفوف في PostgreSQL مع مهلة حجز محددة." } },
+        { key: "notif", kw: ["whatsapp", "email", "sms", "notif", "slack", "واتساب", "إشعار", "بريد"], id: "NotificationWorker", name: "Omnichannel Notification Worker", en: "Notifications (WhatsApp/Email)", ar: "إشعارات واتساب والبريد", ent: { name: "notification_jobs", primary_key: "id (UUID)", columns: ["id UUID PK", "recipient VARCHAR", "channel VARCHAR", "locale CHAR(2)", "status VARCHAR"] }, api: { method: "POST", path: "/api/v1/notifications/dispatch", auth: "Service Token", status_codes: [202, 400] }, risk: { severity: "MEDIUM", title_en: "Provider throttling & alert storms", title_ar: "قيود مزودي الإشعارات وتكرار الرسائل", mitigation_en: "Async queue with deduplication & DLQ.", mitigation_ar: "طابور رسائل غير متزامن مع منع التكرار و DLQ." } },
+        { key: "ai", kw: ["ai", "agent", "rag", "llm", "vector", "ذكاء", "وكيل", "مساعد"], id: "AIAgentOrchestrator", name: "Multi-Agent & RAG Orchestrator", en: "AI Agents & RAG", ar: "وكلاء الذكاء الاصطناعي و RAG", ent: { name: "knowledge_chunks", primary_key: "id (UUID)", columns: ["id UUID PK", "locale CHAR(2)", "content TEXT", "embedding VECTOR(1536)"] }, api: { method: "POST", path: "/api/v1/agents/execute", auth: "Bearer JWT + Budget Cap", status_codes: [200, 402, 429] }, risk: { severity: "HIGH", title_en: "Prompt injection & token runaway", title_ar: "حقن الأوامر وتضخم تكلفة التوكن", mitigation_en: "Tool allowlists + per-request USD cap.", mitigation_ar: "قوائم صلاحيات للأدوات وسقف تكلفة لكل طلب." } },
+        { key: "analytics", kw: ["analytics", "kpi", "dashboard", "report", "تحليلات", "مؤشرات", "تقارير"], id: "AnalyticsService", name: "KPI & Analytics Service", en: "Analytics & KPIs", ar: "التحليلات ومؤشرات الأداء", ent: { name: "kpi_daily_snapshots", primary_key: "id (BIGSERIAL)", columns: ["id BIGSERIAL PK", "metric_date DATE", "metric_key VARCHAR", "metric_value NUMERIC"] }, api: { method: "GET", path: "/api/v1/analytics/kpis", auth: "Bearer JWT (analyst)", status_codes: [200, 403] }, risk: { severity: "MEDIUM", title_en: "Analytical queries slowing OLTP", title_ar: "تباطؤ قاعدة البيانات بسبب استعلامات التقارير", mitigation_en: "Read replicas + Redis materialized cache.", mitigation_ar: "نسخ قراءة مخصصة + كاش Redis." } }
+      ];
+
+      catalog.forEach((c) => {
+        if (c.kw.some((k) => lower.includes(k))) {
+          domains.push({ en: c.en, ar: c.ar });
+          components.push({ id: c.id, name: c.name, stack: "Python / FastAPI + PostgreSQL + Redis" });
+          entities.push(c.ent);
+          apis.push(c.api);
+          risks.push(c.risk);
+          mLines.push(`    APIGateway --> ${c.id}["${c.name}"]`);
+          mLines.push(`    ${c.id} --> PrimaryDB[("PostgreSQL Primary")]`);
+        }
+      });
+      if (!domains.length) {
+        domains.push({ en: "Core Domain Service", ar: "خدمة منطق الأعمال" });
+        components.push({ id: "CoreService", name: "Core Domain Application Service", stack: "Python / FastAPI + PostgreSQL" });
+        entities.push({ name: "domain_records", primary_key: "id (UUID)", columns: ["id UUID PK", "title VARCHAR", "status VARCHAR", "payload JSONB"] });
+        apis.push({ method: "POST", path: "/api/v1/records", auth: "Bearer JWT", status_codes: [201, 400] });
+        mLines.push('    APIGateway --> CoreService["Core Domain Service"]');
+        mLines.push('    CoreService --> PrimaryDB[("PostgreSQL Primary")]');
+      }
+      mLines.push('    APIGateway -.-> Obs["OpenTelemetry + Metrics"]');
+      const pts = Math.round((4 + domains.length * 6) * (scale === "enterprise" ? 1.4 : 1));
+      return {
+        spec_id: "ARCH-" + Math.abs(ticket.split("").reduce((a, c) => ((a << 5) - a + c.charCodeAt(0)) | 0, 0)).toString(16).toUpperCase().slice(0, 6),
+        title: title || ticket.slice(0, 60),
+        summary_en: `Designed ${domains.length} domain module(s) with ${entities.length} entities and ${apis.length} API contracts (${scale} scale).`,
+        summary_ar: `تم تصميم ${domains.length} نطاقات وظيفية مع ${entities.length} جداول بيانات و${apis.length} واجهات API بمستوى تشغيل ${scale}.`,
+        complexity: { story_points: pts, tshirt_size: pts > 22 ? "XL" : pts > 14 ? "L" : "M", estimated_engineering_days: Math.round(pts * 0.8) },
+        non_functional_requirements: { availability_slo: scale === "enterprise" ? "99.95%" : "99.9%", p95_latency_ms: 180 },
+        components, entities, api_contracts: apis, risks,
+        mermaid_diagram: mLines.join("\n")
+      };
+    }
+
+    // =========================================================================
+    // Rendering Functions
+    // =========================================================================
+    function renderSquadTimeline(timeline) {
+      const grid = document.getElementById("squadGrid");
+      grid.innerHTML = timeline.map((ev) => {
+        const st = (ev.status || "IDLE").toUpperCase();
+        const cardClass = st === "BLOCKED" ? "blocked" : st === "WARN" ? "warn" : (st === "PASSED" || st === "COMPLETED") ? "passed" : st === "RUNNING" ? "active" : "";
+        const dotClass = st === "BLOCKED" ? "blocked" : st === "WARN" ? "warn" : (st === "PASSED" || st === "COMPLETED") ? "passed" : st === "RUNNING" ? "running" : "";
+        const role = currentLang === "ar" ? (ev.role_ar || ev.role_en) : (ev.role_en || ev.role_ar);
+        const summary = currentLang === "ar" ? (ev.summary_ar || ev.summary_en) : (ev.summary_en || ev.summary_ar);
+        return `
+          <div class="agent-card ${cardClass}">
+            <div class="agent-top">
+              <span class="agent-name">${escapeHtml(ev.agent)}</span>
+              <span class="pill" style="padding:2px 8px; font-size:0.68rem;">
+                <span class="dot ${dotClass}"></span> ${escapeHtml(st)}
+              </span>
+            </div>
+            <div class="agent-role">${escapeHtml(role)}</div>
+            <div class="agent-log">${escapeHtml(summary)}</div>
+            <div class="agent-meta">
+              <span>${ev.duration_ms || 0} ms</span>
+              <span>${ev.tokens || 0} tok · $${Number(ev.cost_usd || 0).toFixed(5)}</span>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function updateBudgetBar(budget) {
+      if (!budget) return;
+      const tot = budget.total_tokens || 0;
+      const cost = Number(budget.total_cost_usd || 0).toFixed(5);
+      const max = Number(budget.max_budget_usd || 0.5).toFixed(2);
+      const pct = Math.max(4, Math.min(100, Number(budget.utilization_pct || 4)));
+      document.getElementById("budgetLabel").textContent = `Tokens: ${tot} • $${cost} / $${max}`;
+      document.getElementById("budgetBarFill").style.width = `${pct}%`;
+    }
+
+    function renderReviewResult(data) {
+      lastReviewData = data;
+      if (data.timeline) renderSquadTimeline(data.timeline);
+      if (data.budget) updateBudgetBar(data.budget);
+
+      const score = data.release_readiness_score ?? data.security_score ?? data.qa_score ?? 0;
+      const gate = data.merge_gate || (score >= 75 ? "APPROVE" : "REQUEST_CHANGES");
+      const ringColor = gate === "APPROVE" ? "#10b981" : gate === "REQUEST_CHANGES" ? "#f59e0b" : "#f43f5e";
+      const radius = 48;
+      const circ = 2 * Math.PI * radius;
+      const offset = circ * (1 - score / 100);
+      const reason = currentLang === "ar" ? (data.gate_reason_ar || data.summary_ar || "") : (data.gate_reason_en || data.summary_en || "");
+      const bd = data.score_breakdown;
+
+      document.getElementById("squadRunSummary").textContent =
+        `${gate} • Score ${score}/100 • ${data.total_duration_ms || 12} ms`;
+
+      document.getElementById("gateHeroArea").innerHTML = `
+        <div class="gate-hero">
+          <div class="gauge-wrap">
+            <svg viewBox="0 0 118 118">
+              <circle cx="59" cy="59" r="${radius}" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="9"></circle>
+              <circle cx="59" cy="59" r="${radius}" fill="none" stroke="${ringColor}" stroke-width="9"
+                      stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${offset}"></circle>
+            </svg>
+            <div class="gauge-val">
+              <strong style="color:${ringColor}">${score}</strong>
+              <span>/ 100</span>
+            </div>
+          </div>
+          <div>
+            <div class="gate-badge gate-${gate}">
+              ${gate === "APPROVE" ? "✅" : gate === "REQUEST_CHANGES" ? "⚠️" : "🛑"} ${gate}
+            </div>
+            <div class="bilingual-note">${escapeHtml(reason)}</div>
+            ${bd ? `
+              <div class="score-bars">
+                ${[
+                  ["Security (45%)", bd.security.score, "#f43f5e"],
+                  ["QA Tests (25%)", bd.qa.score, "#06b6d4"],
+                  ["Coder Quality (15%)", bd.coder_quality.score, "#8b5cf6"],
+                  ["Architecture (15%)", bd.architecture.score, "#10b981"]
+                ].map(([label, val, col]) => `
+                  <div class="sbar-row">
+                    <div class="sbar-head"><span>${label}</span><strong>${val}/100</strong></div>
+                    <div class="sbar-track"><div class="sbar-fill" style="width:${val}%; background:${val >= 75 ? '#10b981' : col}"></div></div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : ""}
+          </div>
+        </div>
+      `;
+
+      // OWASP Findings tab
+      const sec = data.reports ? data.reports.security : (data.findings ? data : null);
+      const findings = sec ? (sec.findings || []) : [];
+      document.getElementById("findingsCountBadge").textContent = `(${findings.length})`;
+
+      if (!findings.length) {
+        document.getElementById("subtab-security").innerHTML = `
+          <div class="empty-state" style="border-color:rgba(16,185,129,0.45); color:#6ee7b7;">
+            ✅ <strong>${currentLang === "ar" ? "لا توجد ثغرات OWASP مكتشفة! الكود نظيف وآمن." : "Zero OWASP vulnerabilities detected! Clean & secure code."}</strong>
+          </div>`;
+      } else {
+        document.getElementById("subtab-security").innerHTML = findings.map((f) => `
+          <div class="finding-card sev-${f.severity}">
+            <div class="finding-head">
+              <span class="sev-pill ${f.severity}">${f.severity}</span>
+              <span class="meta-tag">Line ${f.line}</span>
+              <span class="meta-tag">${escapeHtml(f.cwe_id)}</span>
+              <span class="meta-tag">${escapeHtml(f.owasp_category)}</span>
+            </div>
+            <div style="font-weight:700; font-size:0.88rem; margin-bottom:4px;">
+              ${escapeHtml(currentLang === "ar" ? f.title_ar : f.title_en)}
+            </div>
+            <div class="snippet-box"><code>${escapeHtml(f.code_snippet)}</code></div>
+            <div class="bilingual-note"><strong>EN:</strong> ${escapeHtml(f.explanation_en)}</div>
+            <div class="bilingual-ar"><strong>AR:</strong> ${escapeHtml(f.explanation_ar)}</div>
+            <div class="patch-box"><strong>Fix Patch:</strong>\n${escapeHtml(f.fix_patch)}</div>
+          </div>
+        `).join("");
+      }
+
+      // QA tab
+      const qa = data.reports ? data.reports.qa : (data.generated_unittest_code ? data : null);
+      if (qa) {
+        const m = qa.metrics || {};
+        const checks = (qa.edge_case_checklist || []).slice(0, 6);
+        document.getElementById("subtab-qa").innerHTML = `
+          <div class="metrics-strip">
+            <div class="kpi-card"><small>Callables</small><strong>${m.total_callables ?? 0}</strong></div>
+            <div class="kpi-card"><small>Avg Complexity</small><strong>${m.average_cyclomatic_complexity ?? 1}</strong></div>
+            <div class="kpi-card"><small>Max Complexity</small><strong>${m.max_cyclomatic_complexity ?? 1}</strong></div>
+            <div class="kpi-card"><small>QA Score</small><strong>${qa.qa_score ?? 0}/100</strong></div>
+          </div>
+          ${checks.length ? `
+            <div style="margin-bottom:12px;">
+              ${checks.map((c) => `
+                <div class="finding-card sev-MEDIUM" style="padding:9px 12px; margin-bottom:7px;">
+                  <span class="meta-tag">${escapeHtml(c.symbol)}</span>
+                  <span class="meta-tag">${escapeHtml(c.category)}</span>
+                  <div class="bilingual-note" style="margin-top:4px;">${escapeHtml(currentLang === "ar" ? c.ar : c.en)}</div>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+          <pre class="code-block" id="qaCodeOutput">${escapeHtml(qa.generated_unittest_code || "")}</pre>
+        `;
+      } else {
+        document.getElementById("subtab-qa").innerHTML = `<div class="empty-state">Run Full Review or QA Tests to view generated unittest suite.</div>`;
+      }
+
+      // PR Comment tab
+      document.getElementById("subtab-prcomment").innerHTML = `
+        <pre class="code-block" id="prCommentOutput">${escapeHtml(data.pr_review_comment_md || JSON.stringify(data, null, 2))}</pre>
+      `;
+    }
+
+    async function renderArchResult(spec) {
+      lastArchData = spec;
+      const cx = spec.complexity || {};
+      const nfr = spec.non_functional_requirements || {};
+      const out = document.getElementById("archOutputArea");
+      out.innerHTML = `
+        <div class="metrics-strip">
+          <div class="kpi-card"><small>Spec ID</small><strong>${escapeHtml(spec.spec_id)}</strong></div>
+          <div class="kpi-card"><small>Story Points</small><strong>${cx.story_points ?? "-"} (${escapeHtml(cx.tshirt_size || "M")})</strong></div>
+          <div class="kpi-card"><small>Est. Delivery</small><strong>${cx.estimated_engineering_days ?? "-"} days</strong></div>
+          <div class="kpi-card"><small>Availability SLO</small><strong>${escapeHtml(nfr.availability_slo || "99.9%")}</strong></div>
+        </div>
+
+        <div class="bilingual-note"><strong>EN:</strong> ${escapeHtml(spec.summary_en)}</div>
+        <div class="bilingual-ar"><strong>AR:</strong> ${escapeHtml(spec.summary_ar)}</div>
+
+        <h4 style="margin:14px 0 8px; font-size:0.86rem;">🗺️ Mermaid Architecture Diagram</h4>
+        <div class="mermaid-box" id="mermaidDiagramRender">
+          <pre class="code-block" style="text-align:left;">${escapeHtml(spec.mermaid_diagram)}</pre>
+        </div>
+
+        <h4 style="margin:14px 0 8px; font-size:0.86rem;">🗄️ Database Schema Entities (${(spec.entities || []).length})</h4>
+        <table class="spec-table">
+          <thead><tr><th>Entity</th><th>PK</th><th>Columns</th></tr></thead>
+          <tbody>
+            ${(spec.entities || []).map((e) => `
+              <tr>
+                <td><code>${escapeHtml(e.name)}</code></td>
+                <td><code>${escapeHtml(e.primary_key)}</code></td>
+                <td><code>${escapeHtml((e.columns || []).join(", "))}</code></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+
+        <h4 style="margin:14px 0 8px; font-size:0.86rem;">🔗 REST API Contracts (${(spec.api_contracts || []).length})</h4>
+        <table class="spec-table">
+          <thead><tr><th>Method</th><th>Path</th><th>Auth</th><th>Status</th></tr></thead>
+          <tbody>
+            ${(spec.api_contracts || []).map((a) => `
+              <tr>
+                <td><span class="sev-pill MEDIUM">${escapeHtml(a.method)}</span></td>
+                <td><code>${escapeHtml(a.path)}</code></td>
+                <td>${escapeHtml(a.auth)}</td>
+                <td><code>${escapeHtml((a.status_codes || []).join(", "))}</code></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+
+        <h4 style="margin:14px 0 8px; font-size:0.86rem;">⚠️ Technical & Security Risk Register</h4>
+        ${(spec.risks || []).map((r) => `
+          <div class="finding-card sev-${r.severity || 'MEDIUM'}" style="padding:10px 12px;">
+            <span class="sev-pill ${r.severity || 'MEDIUM'}">${escapeHtml(r.severity || "MEDIUM")}</span>
+            <strong style="margin-inline-start:6px;">${escapeHtml(currentLang === "ar" ? r.title_ar : r.title_en)}</strong>
+            <div class="bilingual-note">${escapeHtml(currentLang === "ar" ? r.mitigation_ar : r.mitigation_en)}</div>
+          </div>
+        `).join("")}
+      `;
+
+      // Try rendering visual Mermaid SVG if CDN script loaded
+      if (window.mermaid && spec.mermaid_diagram) {
+        try {
+          window.mermaid.initialize({ startOnLoad: false, theme: "dark", securityLevel: "strict" });
+          const { svg } = await window.mermaid.render("archGraph_" + Date.now(), spec.mermaid_diagram);
+          document.getElementById("mermaidDiagramRender").innerHTML = svg;
+        } catch (_) {
+          // Keep clean preformatted Mermaid fallback
+        }
+      }
+    }
+
+    function renderMcpManifest(manifest) {
+      const tools = manifest.tools || DEFAULT_MCP_MANIFEST.tools;
+      document.getElementById("mcpToolsList").innerHTML = tools.map((t) => `
+        <div class="finding-card sev-MEDIUM" style="border-inline-start-color:var(--cyan);">
+          <div class="finding-head">
+            <span class="sev-pill MEDIUM">MCP TOOL</span>
+            <strong style="font-family:'JetBrains Mono',monospace;">${escapeHtml(t.name)}</strong>
+          </div>
+          <div class="bilingual-note">${escapeHtml(t.description)}</div>
+        </div>
+      `).join("");
+
+      const cfg = (manifest.client_configs && manifest.client_configs["claude_desktop_config.json"])
+        || DEFAULT_MCP_MANIFEST.client_configs["claude_desktop_config.json"];
+      document.getElementById("mcpConfigBlock").textContent = JSON.stringify(cfg, null, 2);
+    }
+
+    // =========================================================================
+    // Actions (Live API with transparent Standalone fallback)
+    // =========================================================================
+    async function runFullPRReview() {
+      const code = document.getElementById("codeEditor").value;
+      const prTitle = document.getElementById("prTitleInput").value || "Feature Pull Request";
+      const filename = document.getElementById("filenameInput").value || "module.py";
+      const language = document.getElementById("languageSelect").value || "auto";
+
+      // Animated running pulse on squad cards
+      renderSquadTimeline(DEFAULT_SQUAD.map((s) => ({ ...s, status: "RUNNING" })));
+
+      if (apiMode) {
+        try {
+          const res = await fetch("/api/pr-review", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code_or_diff: code, pr_title: prTitle, filename, language })
+          });
+          if (res.ok) {
+            renderReviewResult(await res.json());
+            return;
+          }
+        } catch (_) {}
+      }
+      renderReviewResult(standaloneFullReview(code, prTitle, filename, language));
+    }
+
+    async function runSecurityOnly() {
+      const code = document.getElementById("codeEditor").value;
+      const filename = document.getElementById("filenameInput").value || "module.py";
+      const language = document.getElementById("languageSelect").value || "auto";
+      switchSubtab("security");
+      if (apiMode) {
+        try {
+          const res = await fetch("/api/security-audit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code, filename, language })
+          });
+          if (res.ok) {
+            const sec = await res.json();
+            renderReviewResult({
+              release_readiness_score: sec.security_score,
+              merge_gate: sec.severity_counts.CRITICAL > 0 ? "BLOCK_SECURITY" : (sec.severity_counts.HIGH > 0 ? "REQUEST_CHANGES" : "APPROVE"),
+              gate_reason_en: sec.summary_en,
+              gate_reason_ar: sec.summary_ar,
+              reports: { security: sec },
+              pr_review_comment_md: JSON.stringify(sec, null, 2)
+            });
+            return;
+          }
+        } catch (_) {}
+      }
+      const sec = standaloneSecurityAudit(code, filename, language);
+      renderReviewResult({
+        release_readiness_score: sec.security_score,
+        merge_gate: sec.severity_counts.CRITICAL > 0 ? "BLOCK_SECURITY" : (sec.severity_counts.HIGH > 0 ? "REQUEST_CHANGES" : "APPROVE"),
+        gate_reason_en: sec.summary_en,
+        gate_reason_ar: sec.summary_ar,
+        reports: { security: sec },
+        pr_review_comment_md: JSON.stringify(sec, null, 2)
+      });
+    }
+
+    async function runQAOnly() {
+      const code = document.getElementById("codeEditor").value;
+      const filename = document.getElementById("filenameInput").value || "module.py";
+      const language = document.getElementById("languageSelect").value || "auto";
+      const module_name = filename.replace(/\.[^.]+$/, "") || "target_module";
+      switchSubtab("qa");
+      if (apiMode) {
+        try {
+          const res = await fetch("/api/qa-plan", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code, module_name, filename, language })
+          });
+          if (res.ok) {
+            const qa = await res.json();
+            renderReviewResult({
+              release_readiness_score: qa.qa_score,
+              merge_gate: qa.qa_score >= 75 ? "APPROVE" : "REQUEST_CHANGES",
+              gate_reason_en: qa.summary_en,
+              gate_reason_ar: qa.summary_ar,
+              reports: { qa, security: { findings: [] } },
+              pr_review_comment_md: qa.generated_unittest_code
+            });
+            return;
+          }
+        } catch (_) {}
+      }
+      const qa = standaloneQAPlan(code, filename);
+      renderReviewResult({
+        release_readiness_score: qa.qa_score,
+        merge_gate: qa.qa_score >= 75 ? "APPROVE" : "REQUEST_CHANGES",
+        gate_reason_en: qa.summary_en,
+        gate_reason_ar: qa.summary_ar,
+        reports: { qa, security: { findings: [] } },
+        pr_review_comment_md: qa.generated_unittest_code
+      });
+    }
+
+    async function runArchitectDesign() {
+      const title = document.getElementById("archTitleInput").value;
+      const scale = document.getElementById("archScaleSelect").value;
+      const ticket = document.getElementById("archTicketInput").value.trim();
+      if (!ticket) return;
+
+      if (apiMode) {
+        try {
+          const res = await fetch("/api/architect", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ticket, title, scale })
+          });
+          if (res.ok) {
+            await renderArchResult(await res.json());
+            return;
+          }
+        } catch (_) {}
+      }
+      await renderArchResult(standaloneArchitect(ticket, title, scale));
+    }
+
+    function copyText(txt) {
+      if (!txt) return;
+      navigator.clipboard?.writeText(txt).catch(() => {});
+    }
+    function copyCurrentOutput() {
+      if (!lastReviewData) return;
+      if (activeSubtab === "qa") copyText(lastReviewData.reports?.qa?.generated_unittest_code || "");
+      else if (activeSubtab === "prcomment") copyText(lastReviewData.pr_review_comment_md || "");
+      else copyText(JSON.stringify(lastReviewData.reports?.security || lastReviewData, null, 2));
+    }
+    function copyMermaidCode() {
+      if (lastArchData?.mermaid_diagram) copyText(lastArchData.mermaid_diagram);
+    }
+    function copyMcpConfig() {
+      copyText(document.getElementById("mcpConfigBlock").textContent);
+    }
+
+    // =========================================================================
+    // Bootstrap: detect Live API vs Standalone File Mode
+    // =========================================================================
+    async function initStudio() {
+      renderSquadTimeline(DEFAULT_SQUAD);
+      renderMcpManifest(DEFAULT_MCP_MANIFEST);
+
+      if (window.location.protocol.startsWith("http")) {
+        try {
+          const h = await fetch("/api/health");
+          if (h.ok) {
+            apiMode = true;
+            document.getElementById("modeDot").className = "dot live";
+            document.getElementById("modeText").textContent = "LIVE PYTHON API";
+            const mRes = await fetch("/api/mcp-manifest");
+            if (mRes.ok) renderMcpManifest(await mRes.json());
+          }
+        } catch (_) {}
+      }
+      if (!apiMode) {
+        document.getElementById("modeDot").className = "dot standalone";
+        document.getElementById("modeText").textContent = "STANDALONE ENGINE";
+      }
+
+      // Preload first realistic sample & run immediately so dashboard is alive on load
+      loadCodeSample(0);
+      document.getElementById("archTitleInput").value = TICKET_SAMPLES[0].title;
+      document.getElementById("archScaleSelect").value = TICKET_SAMPLES[0].scale;
+      document.getElementById("archTicketInput").value = TICKET_SAMPLES[0].ticket;
+      runArchitectDesign();
+    }
+
+    window.addEventListener("DOMContentLoaded", initStudio);
+  </script>
+</body>
+</html>

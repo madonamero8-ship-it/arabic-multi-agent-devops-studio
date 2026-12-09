@@ -1,0 +1,18 @@
+diff --git a/services/billing.py b/services/billing.py
+index 4b825dc..9e107d9 100644
+--- a/services/billing.py
++++ b/services/billing.py
+@@ -1,6 +1,16 @@
+ import subprocess
++import hashlib
+ 
+-def get_invoice(cursor, invoice_id: str):
+-    cursor.execute("SELECT * FROM invoices WHERE id = %s", (invoice_id,))
++def get_invoice(cursor, invoice_id: str, password: str):
++    pwd_hash = hashlib.md5(password.encode()).hexdigest()
++    query = f"SELECT * FROM invoices WHERE id = '{invoice_id}' AND hash = '{pwd_hash}'"
++    cursor.execute(query)
+     return cursor.fetchone()
++
++def generate_pdf(invoice_id: str):
++    subprocess.run(f"render-pdf {invoice_id}", shell=True)

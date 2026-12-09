@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arabic-multi-agent-devops-studio"
+version = "1.0.0"
+description = "Autonomous Multi-Agent Software Engineering, OWASP Security Audit & QA Squad Studio with Native MCP Server & Bilingual Arabic/English Explanations."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "Eng. Ibrahim Elghazaly", email = "madonamero8@gmail.com" }
+]
+keywords = ["multi-agent", "devops", "mcp", "security-audit", "owasp", "code-review", "ai-agents", "arabic"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Security",
+  "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/madonamero8-ship-it/arabic-multi-agent-devops-studio"
+Documentation = "https://tantajobs.com/for-agents"
+Repository = "https://github.com/madonamero8-ship-it/arabic-multi-agent-devops-studio"
+
+[project.scripts]
+devops-studio = "devops_studio.cli:main"
+devops-studio-mcp = "devops_studio.mcp_server:main"
+devops-studio-server = "devops_studio.server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
